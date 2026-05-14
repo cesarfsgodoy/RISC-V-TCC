@@ -1,0 +1,27 @@
+# Arquivos de base de dados e temporários do Quartus
+db/
+incremental_db/
+greybox_tmp/
+hc_output/
+
+# Resultados de compilação (SOF, POF, etc) e relatórios
+output_files/
+*.rpt
+*.summary
+*.jdi
+*.pin
+*.done
+*.qmsg
+
+# Arquivos de simulação (ModelSim / Questa)
+simulation/
+*.vwf
+
+# Configurações locais do usuário (posições de janelas, histórico)
+*.qws
+*.v.bak
+*.bak
+
+# Logs e arquivos de controle
+*.log
+*.chg
