@@ -5,6 +5,7 @@ module register#(
 )(
     input  wire CLK,
     input  wire rst,
+    input  wire en,
     input  wire [N-1:0] d,
     output reg  [N-1:0] q
 );
@@ -13,7 +14,10 @@ module register#(
         if (rst) begin
             q <= {N{1'b0}};
         end else begin
-            q <= d;
+            if (!en)
+                q <= q;
+            else
+                q <= d;
         end
     end
 

@@ -2,10 +2,11 @@
 
 module pc (
     PC, flush_INST_CTRL_ID,
-    CLK, rst, branchFlag, zeroFlag, jumpFlag, jumpAddress, branchOffset
+    CLK, rst, en, branchFlag, zeroFlag, jumpFlag, jumpAddress, branchOffset
 );
     input   wire        CLK;
     input   wire        rst;
+    input   wire        en;
     input   wire        branchFlag;
     input   wire        zeroFlag;
     input   wire        jumpFlag;
@@ -42,6 +43,7 @@ module pc (
     ) reg1(
         .CLK(CLK),
         .rst(rst),
+        .en(en),
         .d(PCPlus4),
         .q(PC)
     );

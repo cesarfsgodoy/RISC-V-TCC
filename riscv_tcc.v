@@ -12,6 +12,9 @@ module riscv_tcc(
     input  wire        ack_i  // Resposta do periférico
 );
 
+
+    wire stall_wb;
+
     wire        PCSrc;
     wire        ResultSrc;
     wire        MemWrite;
@@ -89,6 +92,7 @@ module riscv_tcc(
     pc programCounter(
         .CLK(CLK),
         .rst(rst),
+        .en(!stall_wb),
         .branchFlag(branchFlag_IDEX),
         .zeroFlag(Zero),
         .jumpFlag(jumpFlag),
@@ -108,6 +112,7 @@ module riscv_tcc(
     ) reg_INST(
         .CLK(CLK),
         .rst(rst | flush_INST_CTRL_ID),
+        .en(!stall_wb),
         .d(Instr_REG),
         .q(Instr)
     );
@@ -132,6 +137,7 @@ module riscv_tcc(
     ) reg_regFileA_IDEX(
         .CLK(CLK),
         .rst(rst),
+        .en(!stall_wb),
         .d(RD1_REG),
         .q(SrcA)
     );
@@ -141,6 +147,7 @@ module riscv_tcc(
     ) reg_regFileB_IDEX(
         .CLK(CLK),
         .rst(rst),
+        .en(!stall_wb),
         .d(RD2_REG),
         .q(WriteData)
     );
@@ -151,6 +158,7 @@ module riscv_tcc(
     ) reg_writeData_EXMEM(
         .CLK(CLK),
         .rst(rst),
+        .en(!stall_wb),
         .d(WriteData),
         .q(WriteData_EXMEM)
     );
@@ -166,6 +174,7 @@ module riscv_tcc(
     ) reg_IMM(
         .CLK(CLK),
         .rst(rst),
+        .en(!stall_wb),
         .d(ImmExt_REG),
         .q(ImmExt)
     );
@@ -190,6 +199,7 @@ module riscv_tcc(
     ) reg_c(
         .CLK(CLK),
         .rst(rst),
+        .en(!stall_wb),
         .d(ALUResult_Out),
         .q(ALUResult_reg_c)
     );
@@ -199,6 +209,7 @@ module riscv_tcc(
     ) reg_d(
         .CLK(CLK),
         .rst(rst),
+        .en(!stall_wb),
         .d(ALUResult_reg_c),
         .q(ALUResult_reg_d)
     );
@@ -211,12 +222,38 @@ module riscv_tcc(
         .car_out()
     );
 
-    data_memory dataMem(
-        .CLK(CLK),
-        .WE(MemWrite_EXMEM),
-        .A(ALUResult_reg_c),
-        .WD(WriteData_EXMEM),
-        .RD(ReadData_REG)
+    // data_memory dataMem(
+    //     .CLK(CLK),
+    //     .WE(MemWrite_EXMEM),
+    //     .A(ALUResult_reg_c),
+    //     .WD(WriteData_EXMEM),
+    //     .RD(ReadData_REG)
+    // );
+
+    // Fio interno para o stall vindo do barramento
+    
+
+    wb_master_interface wb_interface(
+        // Lado CPU - Entradas
+        .addr_in(ALUResult_reg_c),
+        .data_in(WriteData_EXMEM),
+        .mem_write(MemWrite_EXMEM),
+        .mem_read(ResultSrc_EXMEM), // Se for Load, ativa leitura no barramento
+
+        // Lado Wishbone - Ligando nas portas de SAÍDA do riscv_tcc
+        .adr_o(adr_o),
+        .dat_o(dat_o),
+        .we_o(we_o),
+        .stb_o(stb_o),
+        .cyc_o(cyc_o),
+
+        // Retorno do Barramento - Ligando nas portas de ENTRADA do riscv_tcc
+        .dat_i(dat_i),
+        .ack_i(ack_i),
+
+        // Controle de Pipeline
+        .stall_o(stall_wb),
+        .data_out_wb(ReadData_REG) // O dado lido volta para o ReadData_REG
     );
 
     register#(
@@ -224,6 +261,7 @@ module riscv_tcc(
     ) reg_DATA_MEMORY(
         .CLK(CLK),
         .rst(rst),
+        .en(!stall_wb),//talvez não precise aqui
         .d(ReadData_REG),
         .q(ReadData)
     );
@@ -257,6 +295,7 @@ module riscv_tcc(
     ) reg_ctrl_IDEX(
         .CLK(CLK),
         .rst(rst),
+        .en(!stall_wb),
         .d({PCSrc, 
             ResultSrc, 
             MemWrite, 
@@ -282,6 +321,7 @@ module riscv_tcc(
     ) reg_ctrl_EXMEM(
         .CLK(CLK),
         .rst(rst),
+        .en(!stall_wb),
         .d({PCSrc_IDEX, 
             ResultSrc_IDEX, 
             MemWrite_IDEX, 
@@ -305,6 +345,7 @@ module riscv_tcc(
     ) reg_ctrl_MEMWB(
         .CLK(CLK),
         .rst(rst),
+        .en(!stall_wb),
         .d({PCSrc_EXMEM, 
             ResultSrc_EXMEM, 
             MemWrite_EXMEM, 
