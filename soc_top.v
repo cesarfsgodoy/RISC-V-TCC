@@ -1,11 +1,11 @@
 module soc_top (
     input  wire CLK, 
-	 input  wire CLK_MEM, 
-    input  wire rst
+	 
+    input  wire rst,
     // output wire [9:0] LEDR,
     // input  wire [9:0] SW,
-    // output wire UART_TXD,
-    // input  wire UART_RXD
+    output wire UART_TXD,
+    input  wire UART_RXD
 );
 
     wire [31:0] w_adr, w_dat_m2s, w_dat_s2m;
@@ -32,11 +32,29 @@ module soc_top (
     );
 
     wb_ram_slave ram (
-        .clk(CLK_MEM), .rst(rst),
+        .clk(CLK), .rst(rst),
         .adr_i(w_adr), .dat_i(w_dat_m2s), .we_i(w_we),
         .stb_i(ram_stb), .cyc_i(w_cyc), .dat_o(ram_dat_o), .ack_o(ram_ack)
     );
 
-    // UART e ADC ...
+    wb_uart_slave #(
+        .CLK_FREQ(50000000), // Garante a configuração correta para 50MHz
+        .BAUD_RATE(3125000)     // Taxa padrão de comunicação
+    ) uart (
+        .clk(CLK), .rst(rst),
+        
+        // Conexão com o Barramento Wishbone
+        .adr_i(w_adr), 
+        .dat_i(w_dat_m2s), 
+        .we_i(w_we),
+        .stb_i(uart_stb),
+        .cyc_i(w_cyc), 
+        .dat_o(uart_dat_o), 
+        .ack_o(uart_ack),
+        
+        .uart_tx_pin(UART_TXD),
+        .uart_rx_pin(UART_RXD)
+    );
+
 
 endmodule
