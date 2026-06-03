@@ -49,5 +49,9 @@ module tb_uart_teste();
 	 wire [31:0] PC;
 	 
 	 assign PC = dut.cpu.PC;
+	 
+	 wire [31:0] Instr;
+	 
+	 assign Instr = dut.cpu.Instr;
 
 endmodule

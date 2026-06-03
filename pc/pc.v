@@ -2,7 +2,7 @@
 
 module pc (
     PC, flush_INST_CTRL_ID,
-    CLK, rst, en, branchFlag, zeroFlag, jumpFlag, jumpAddress, branchOffset
+    CLK, rst, en, branchFlag, zeroFlag, jumpFlag, PCTarget
 );
     input   wire        CLK;
     input   wire        rst;
@@ -10,8 +10,9 @@ module pc (
     input   wire        branchFlag;
     input   wire        zeroFlag;
     input   wire        jumpFlag;
-    input   wire [31:0] jumpAddress;
-    input   wire [31:0] branchOffset;
+    // input   wire [31:0] jumpAddress;
+    // input   wire [31:0] branchOffset;
+    input   wire [31:0] PCTarget;
     output  wire [31:0] PC;
     output  wire        flush_INST_CTRL_ID;
     wire out_and, out_or;
@@ -21,21 +22,28 @@ module pc (
 
     assign flush_INST_CTRL_ID = out_or;
 
-    mux_4 pc_mux (
-        .in0(32'd4),
-        .in1(jumpAddress),
-        .in2(branchOffset),
-        .in3(branchOffset),
-        .sel({out_and, jumpFlag}),
-        .d(mux_out)
-    );
+    // mux_4 pc_mux (
+    //     .in0(32'd4),
+    //     .in1(jumpAddress),
+    //     .in2(branchOffset),
+    //     .in3(branchOffset),
+    //     .sel({out_and, jumpFlag}),
+    //     .d(mux_out)
+    // );
 
     adder somaPlus4(
-        .a_in(mux_out),
+        .a_in(32'd4),
         .b_in(PC),
         .car_in(1'b0),
         .result(PCPlus4),
         .car_out()
+    );
+
+    mux pc_mux (
+        .in0(PCPlus4),
+        .in1(PCTarget),
+        .sel(out_or),
+        .d(mux_out)
     );
 
     register#(
@@ -44,7 +52,7 @@ module pc (
         .CLK(CLK),
         .rst(rst),
         .en(en),
-        .d(PCPlus4),
+        .d(mux_out),
         .q(PC)
     );
 endmodule

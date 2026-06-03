@@ -31,7 +31,8 @@ module riscv_tcc(
     wire [31:0] Instr;
     wire [31:0] Instr_REG;
     wire [31:0] PC;
-    wire [31:0] PCNext;
+    wire [31:0] PC_IFID;
+    wire [31:0] PC_IDEX;
     wire [31:0] PCPlus4;
     wire [31:0] PCTarget;
 
@@ -96,10 +97,38 @@ module riscv_tcc(
         .branchFlag(branchFlag_IDEX),
         .zeroFlag(Zero),
         .jumpFlag(jumpFlag),
-        .jumpAddress(jumpAddress),
-        .branchOffset(ImmExt),
+        .PCTarget(PCTarget),
+        //.branchOffset(ImmExt),
         .PC(PC),
         .flush_INST_CTRL_ID(flush_INST_CTRL_ID)
+    );
+
+    register#(
+        .N(DATA_WIDTH)
+    ) reg_PC_IFID(
+        .CLK(CLK),
+        .rst(rst),
+        .en(!stall_wb),
+        .d(PC),
+        .q(PC_IFID)
+    );
+
+    register#(
+        .N(DATA_WIDTH)
+    ) reg_PC_IDEX(
+        .CLK(CLK),
+        .rst(rst),
+        .en(!stall_wb),
+        .d(PC_IFID),
+        .q(PC_IDEX)
+    );
+
+    adder somaTarget(
+        .a_in(PC_IDEX),
+        .b_in(ImmExt),
+        .car_in(1'b0),
+        .result(PCTarget),
+        .car_out()
     );
 
     instruction_memory instMem(
@@ -212,14 +241,6 @@ module riscv_tcc(
         .en(!stall_wb),
         .d(ALUResult_reg_c),
         .q(ALUResult_reg_d)
-    );
-
-    adder somaTarget(
-        .a_in(PC),
-        .b_in(ImmExt),
-        .car_in(1'b0),
-        .result(PCTarget),
-        .car_out()
     );
 
     // data_memory dataMem(
