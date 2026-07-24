@@ -27,7 +27,7 @@ module tb_uart_teste_rx();
         UART_RXD = 1'b1; 
         
         // Espera 100 microssegundos (tempo suficiente para a CPU inicializar e transmitir o 0x55 dela)
-        #100000; 
+        #5000; 
         
         $display("Simulando: Injetando caractere 0x5A via Hardware no RX...");
         
@@ -55,7 +55,7 @@ module tb_uart_teste_rx();
 
     initial begin
         $display("Iniciando teste da microarquitetura RISC-V Pipeline...");
-        #120000
+        #12000
         $display("Encerrando teste da microarquitetura RISC...");
         $stop;
     end

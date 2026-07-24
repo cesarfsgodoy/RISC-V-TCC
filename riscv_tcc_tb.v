@@ -15,7 +15,7 @@ module riscv_tcc_tb();
         .rst(rst)
     );
 
-	initial begin
+initial begin
 		 $readmemh("C:/tcc/riscv_tcc/instruction_memory/data_3.txt", dut.cpu.instMem.rom);
 	end
 	

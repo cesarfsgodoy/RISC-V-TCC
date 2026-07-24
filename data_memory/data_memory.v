@@ -16,5 +16,13 @@ module data_memory(
         end
         RD <= mem[A]; 
     end
+	 
+	//initial begin
+		//$readmemh("C:/tcc/riscv_tcc/data_memory/memory_test_init.txt", mem);
+	//end
+	
+	 //initial begin
+		//$readmemh("C:/tcc/riscv_tcc/data_memory/uart_test_init.txt", mem);
+	 //end
 
 endmodule

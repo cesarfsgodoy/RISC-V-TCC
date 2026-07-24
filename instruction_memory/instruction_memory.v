@@ -10,5 +10,16 @@ module instruction_memory(
 
     //  le os dados do endereco selecionado
     assign RD = rom[A >> 2];
+	 
+	 //$readmemh("C:/tcc/riscv_tcc/instruction_memory/teste_uart.txt", dut.cpu.instMem.rom);
+	 //initial begin
+		 //$readmemh("C:/tcc/riscv_tcc/instruction_memory/data_3.txt", rom);
+		//end
+	//initial begin
+		 //$readmemh("C:/tcc/riscv_tcc/instruction_memory/teste_uart_transmissor.txt", rom);
+		 //$readmemh("C:/tcc/riscv_tcc/instruction_memory/teste_uart_receptor.txt", rom);
+		 //$readmemh("C:/tcc/riscv_tcc/instruction_memory/teste_uart_unifei.txt", rom);
+		//end
+		
 
 endmodule
